@@ -1,0 +1,359 @@
+/* 레이아웃 구조 */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+}
+.app-header {
+  flex-shrink: 0;
+  z-index: 100;
+}
+.app-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-main);
+}
+
+/* [사이드바] 따뜻한 느낌의 패널 */
+.sidebar {
+  width: 550px;
+  height: 100%;
+  flex-shrink: 0;
+  overflow-y: auto;
+  background: #ffffff;
+  border-right: 2px solid var(--border-color);
+  box-shadow: 2px 0 10px rgba(93, 64, 55, 0.05);
+  padding: 20px;
+  box-sizing: border-box;
+  z-index: 50;
+}
+
+.bracket-view {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  background: var(--bg-main);
+  overflow: hidden;
+  background-image: radial-gradient(#d7ccc8 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+#bracketContent {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1500px;
+  height: 980px;
+}
+
+#bracketGrid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 260px 1.5fr 300px 1.5fr 260px;
+  grid-template-rows: 120px 160px 1fr 1.2fr 1fr 1.2fr;
+  gap: 0px 20px; /* 세로 간격 최소화 */
+  padding: 0px 40px 40px 40px; /* 전체 패딩 조정 */
+  box-sizing: border-box;
+  align-content: start; /* 내용물이 위쪽으로 붙도록 설정 */
+}
+
+#connectorLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.path-line {
+  fill: none;
+  stroke: #a1887f; /* 기본 선: 중간 갈색 */
+  stroke-width: 4;
+}
+.path-line.active {
+  stroke: var(--accent-orange); /* 활성 선: 오렌지 */
+  stroke-width: 6;
+}
+
+/* --- 컴포넌트 스타일 --- */
+
+/* 매치 카드: 입체감 있는 흰색 박스 */
+.match-card {
+  background: #ffffff;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-strong);
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  position: relative;
+  z-index: 10;
+}
+.match-card.finished {
+  border-color: var(--accent-orange);
+  box-shadow: 0 4px 0 rgba(255, 111, 0, 0.3);
+}
+
+.match-card.winner-box {
+  border: 4px solid var(--accent-gold); /* 테두리 더 두껍게 */
+  background: linear-gradient(135deg, #fffde7 0%, #ffffff 100%);
+  box-shadow: 0 10px 20px rgba(255, 179, 0, 0.3);
+  align-items: center; /* 가로 중앙 정렬 */
+  justify-content: center; /* 세로 중앙 정렬 */
+  text-align: center; /* 텍스트 중앙 정렬 */
+}
+
+.match-card.winner-box .match-title {
+  font-size: 1.2rem; /* WINNER 라벨 키움 */
+  color: var(--accent-brown);
+  margin-bottom: 10px;
+  opacity: 1;
+}
+
+.match-card.winner-box div:last-child {
+  font-size: 3rem !important; /* 팀명 대폭 확대 */
+  font-weight: 900;
+  color: var(--text-primary);
+  text-shadow: 2px 2px 0px var(--accent-gold);
+  line-height: 1.2;
+  width: 100%;
+}
+
+.match-title {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #8d6e63;
+  text-align: center;
+  margin-bottom: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 팀 행 */
+.team-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #efebe9; /* 연한 갈색빛 회색 */
+  padding: 6px 12px;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  font-weight: 700;
+  border-radius: 4px;
+  height: 40px;
+}
+.team-row span:first-child {
+  display: inline-block;
+  min-width: 80px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.team-row.winner {
+  background: var(--text-primary); /* 진한 고동색 배경 */
+  color: var(--accent-gold); /* 골드 텍스트 */
+  border: 1px solid var(--accent-gold);
+}
+.team-row.loser {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.grid-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+}
+
+/* --- 왼쪽 입력 패널 --- */
+details {
+  border: 2px solid var(--border-color);
+  background: #fff;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+/* [수정] 헤더에 배경색을 넣어 구획 명확화 */
+summary {
+  background: #5d4037; /* 진한 갈색 헤더 */
+  color: #fff; /* 흰색 글씨 */
+  padding: 12px 18px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+summary::after {
+  content: "▼";
+  font-size: 0.8rem;
+  color: #d7ccc8;
+}
+details[open] summary::after {
+  content: "▲";
+}
+
+.match-input-box {
+  padding: 15px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.match-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #efebe9;
+  font-weight: 800;
+  color: var(--accent-orange);
+  font-size: 1.1rem;
+}
+
+/* 입력 테이블 */
+.race-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+}
+.race-table th {
+  padding: 6px;
+  color: #8d6e63;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+.race-table td {
+  background: rgba(255, 255, 255, 0.5) !important; /* 반투명 흰색 */
+  border-color: rgba(0, 0, 0, 0.1);
+}
+.race-table tr td:first-child {
+  border-left: 3px solid transparent;
+}
+.race-input-card {
+  background: #fff9c4; /* 연한 금색 배경 (가독성 확보) */
+  border: 2px solid var(--accent-gold); /* 진한 금색 테두리 */
+  border-radius: 12px; /* 둥근 모서리 */
+  padding: 10px;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 5px rgba(255, 179, 0, 0.2);
+}
+.race-header-text {
+  font-size: 0.8rem;
+  color: #5d4037; /* 진한 갈색 텍스트 */
+  margin-bottom: 6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding-bottom: 2px;
+}
+
+/* 팀 이름 강조 */
+.team-name-cell {
+  text-align: left !important;
+  padding-left: 10px !important;
+  font-size: 1rem !important;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* 입력창 디자인 */
+input.record-input {
+  width: 40px;
+  padding: 6px;
+  background: #fff;
+  border: 2px solid #d7ccc8;
+  color: var(--text-primary);
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 4px;
+}
+input.record-input:focus {
+  border-color: var(--accent-orange);
+  background: #fff3e0;
+  outline: none;
+}
+
+/* Target WP 표시 라벨 */
+.target-wp-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  background: rgba(0, 0, 0, 0.05);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  font-weight: 600;
+}
+.target-wp-label.penalty {
+  color: var(--accent-red); /* 페널티로 늘어난 경우 붉은색 */
+  background: rgba(211, 47, 47, 0.1);
+}
+
+/* 뱃지 */
+.win-badge {
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #d7ccc8;
+  color: #fff;
+  font-weight: 800;
+}
+.win-badge.active {
+  background: var(--accent-orange);
+  color: #fff;
+}
+
+.warn-display-container {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  cursor: pointer; /* 클릭 가능하도록 커서 변경 */
+}
+.warn-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  /* 0개일 때 무채색 (회색 테두리, 밝은 배경) */
+  border: 1px solid #ccc;
+  background-color: #f0f0f0;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  /* 3개 박스로 보이도록 세팅 */
+  flex-shrink: 0;
+}
+
+/* 1 Warning: 노란색/금색 */
+.warn-level-1 .warn-dot:nth-child(1) {
+  background-color: var(--accent-gold);
+  border-color: var(--accent-gold);
+}
+
+/* 2 Warnings: 주황색 */
+.warn-level-2 .warn-dot:nth-child(1),
+.warn-level-2 .warn-dot:nth-child(2) {
+  background-color: var(--accent-orange);
+  border-color: var(--accent-orange);
+}
+
+/* 3 Warnings: 붉은색 */
+.warn-level-3 .warn-dot {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
+}
