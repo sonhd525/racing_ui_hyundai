@@ -1,0 +1,79 @@
+{
+    "matches": {
+        "p1": {
+            "t1": 8,
+            "t2": 9,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "q1": {
+            "t1": 2,
+            "t2": 7,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "q2": {
+            "t1": 3,
+            "t2": 6,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "q3": {
+            "t1": 4,
+            "t2": 5,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "q4": {
+            "t1": 1,
+            "t2": null,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "s1": {
+            "t1": null,
+            "t2": null,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "s2": {
+            "t1": null,
+            "t2": null,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        },
+        "f1": {
+            "t1": null,
+            "t2": null,
+            "r1": null,
+            "r2": null,
+            "r3": null,
+            "winner": null
+        }
+    },
+    "rankings": {
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7,
+        "8": 8,
+        "9": 9
+    }
+}

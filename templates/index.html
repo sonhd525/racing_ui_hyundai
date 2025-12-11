@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SNU RACING 2025</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <h1>&lt; SNU RACING 2025 &gt;</h1>
+
+      <div class="dashboard-header">
+        <div class="control-group">
+          <span class="control-label">SYSTEM:</span>
+          <div id="statusBox" class="status-indicator">OFFLINE</div>
+        </div>
+
+        <div class="control-group" style="gap: 20px">
+          <span class="control-label">CONFIG:</span>
+
+          <div class="mini-input-group">
+            <label>TRIALS</label>
+            <input
+              type="number"
+              class="mini-input"
+              id="numTrials"
+              value="2"
+              onchange="updateConfig('numTrials', this.value)"
+            />
+          </div>
+          <div class="mini-input-group">
+            <label>LAPS</label>
+            <input
+              type="number"
+              class="mini-input"
+              id="totalLaps"
+              value="2"
+              onchange="updateConfig('totalLaps', this.value)"
+            />
+          </div>
+          <div class="mini-input-group">
+            <label>WP/LAP</label>
+            <input
+              type="number"
+              class="mini-input"
+              id="wpPerLap"
+              value="8"
+              onchange="updateConfig('wpPerLap', this.value)"
+            />
+          </div>
+          <div class="mini-input-group">
+            <label style="color: var(--red)">PENALTY(s)</label>
+            <input
+              type="number"
+              class="mini-input"
+              id="penaltySeconds"
+              value="2"
+              style="color: var(--red); border-color: var(--red)"
+              onchange="updateConfig('penaltySeconds', this.value)"
+            />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="mini-input-group">
+            <label style="color: var(--green); margin-bottom: 2px; font-size: 0.8rem;"
+              >MAX WP</label
+            >
+            <div id="maxWpDisplay" class="highlight-box">16</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="scoreTable">
+          <thead></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  </body>
+</html>
