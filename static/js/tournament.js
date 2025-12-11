@@ -63,10 +63,7 @@ let debounceTimer;
 
 async function fetchTournamentData() {
   try {
-    const [tourRes, dataRes] = await Promise.all([
-      fetch("/tournament/data"),
-      fetch("/data"),
-    ]);
+    const [tourRes, dataRes] = await Promise.all([fetch("/tournament/data"), fetch("/data")]);
 
     const tourData = await tourRes.json();
     const baseData = await dataRes.json();
@@ -138,7 +135,7 @@ function calcSetWinner(t1Rec, t2Rec, rid) {
   const time2 = parseFloat(t2Rec?.time || 0);
   const warn2 = parseInt(t2Rec?.warn || 0);
 
-  // [수정된 규칙] 경고가 3개일 때만 1랩(8WP) 추가 페널티
+  // [규칙] 경고가 3개일 때만 1랩(8WP) 추가 페널티
   const penaltyLaps1 = warn1 >= 3 ? 1 : 0;
   const penaltyLaps2 = warn2 >= 3 ? 1 : 0;
 
@@ -168,9 +165,13 @@ function calcSetWinner(t1Rec, t2Rec, rid) {
   if (w1 > w2) return 1;
   if (w2 > w1) return 2;
 
-  // WP 동률: 경고 비교 (적은 쪽 승리)
-  if (warn1 < warn2) return 1;
-  if (warn2 < warn1) return 2;
+  // // WP 동률: 경고 비교 (적은 쪽 승리)
+  // if (warn1 < warn2) return 1;
+  // if (warn2 < warn1) return 2;
+  
+  // 경고도 동률 (시간 적은 쪽 승리)
+  if (time1 < time2) return 1;
+  if (time2 < time1) return 2;
 
   return 0; // 무승부
 }
@@ -188,6 +189,41 @@ function getMatchScore(m) {
 }
 
 // --- LOGIC: UI UPDATE & DATA CHANGE ---
+
+function formatTime(seconds) {
+  if (seconds === undefined || seconds === null || seconds === "") return "";
+  seconds = parseFloat(seconds);
+  if (isNaN(seconds)) return "";
+
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+
+  // 초 부분이 10보다 작으면 앞에 0 붙이기 (예: 1:05.2)
+  const sStr = s < 10 ? "0" + s.toFixed(1) : s.toFixed(1);
+
+  // 분이 0이어도 "0:xx.x" 형태로 표시할지, 아니면 그냥 초만 표시할지 결정
+  // 요청하신 "분:초.밀리초" 형식을 따름
+  return `${m}:${sStr}`;
+}
+
+function parseTime(inputStr) {
+  if (!inputStr) return 0;
+  inputStr = String(inputStr).trim();
+
+  if (inputStr.includes(":")) {
+    const parts = inputStr.split(":");
+    const m = parseInt(parts[0]) || 0;
+    const s = parseFloat(parts[1]) || 0;
+    return m * 60 + s;
+  } else {
+    return parseFloat(inputStr) || 0;
+  }
+}
+
+function updateTimeDetail(mid, rid, tid, valStr) {
+  const seconds = parseTime(valStr);
+  updateDetail(mid, rid, tid, "time", seconds);
+}
 
 function updateDetail(mid, rid, tid, field, val) {
   const m = appData.tournament.matches[mid];
@@ -230,11 +266,7 @@ function updateDetail(mid, rid, tid, field, val) {
       nextM[meta.nextSlot] = matchWinner;
 
       // If winner changes, reset next match winner if inconsistent
-      if (
-        nextM.winner &&
-        nextM.winner !== nextM.t1 &&
-        nextM.winner !== nextM.t2
-      ) {
+      if (nextM.winner && nextM.winner !== nextM.t1 && nextM.winner !== nextM.t2) {
         nextM.winner = null;
       }
     }
@@ -274,13 +306,7 @@ function renderInputs() {
     warnCount = parseInt(warnCount) || 0;
 
     const levelClass =
-      warnCount === 1
-        ? "warn-level-1"
-        : warnCount === 2
-        ? "warn-level-2"
-        : warnCount >= 3
-        ? "warn-level-3"
-        : "";
+      warnCount === 1 ? "warn-level-1" : warnCount === 2 ? "warn-level-2" : warnCount >= 3 ? "warn-level-3" : "";
     let dots = "";
     for (let i = 0; i < 3; i++) {
       dots += `<div class="warn-dot"></div>`;
@@ -299,15 +325,14 @@ function renderInputs() {
     container.innerHTML = "";
 
     group.ids.forEach((mid) => {
+      // ... (기존 m, meta 체크 로직 유지) ...
       const m = appData.tournament.matches[mid];
       if (!m) return;
-
-      const { s1, s2 } = getMatchScore(m);
       const meta = MATCHES[mid];
+      const { s1, s2 } = getMatchScore(m);
 
       const div = document.createElement("div");
       div.className = "match-input-box";
-
       div.innerHTML = `
                 <div class="match-header-row">
                     <span>${meta.name}</span>
@@ -316,19 +341,17 @@ function renderInputs() {
             `;
 
       [1, 2, 3].forEach((rid) => {
+        // ... (기존 변수 할당 로직 유지) ...
         const w = m[`r${rid}`];
         const t1 = m.t1;
         const t2 = m.t2;
-
         const d1 = m.details?.[`r${rid}`]?.[t1] || {};
         const d2 = m.details?.[`r${rid}`]?.[t2] || {};
 
-        // [수정된 Target 표시 로직]
+        // Target Logic (기존 유지)
         const baseLaps = rid === 3 ? 4 : 8;
         const wpPerLap = appData.config.wpPerLap || 8;
-
         const warn1 = parseInt(d1.warn || 0);
-        // 경고가 3개 이상일 때만 +1랩 페널티 적용
         const penalty1 = warn1 >= 3 ? 1 : 0;
         const target1 = (baseLaps + penalty1) * wpPerLap;
         const isPenalty1 = penalty1 > 0;
@@ -338,12 +361,21 @@ function renderInputs() {
         const target2 = (baseLaps + penalty2) * wpPerLap;
         const isPenalty2 = penalty2 > 0;
 
-        const inp = (pid, f, v) => `
-                    <input type="number" class="record-input" 
-                        value="${v || ""}" 
-                        onchange="updateDetail('${mid}', ${rid}, ${pid}, '${f}', this.value)"
-                        placeholder="-">
-                `;
+        // [수정] 일반 숫자 입력(WP)과 시간 입력(TIME) 분리
+        const inpNum = (pid, f, v) => `
+            <input type="number" class="record-input" 
+                value="${v || ""}" 
+                onchange="updateDetail('${mid}', ${rid}, ${pid}, '${f}', this.value)"
+                placeholder="-">
+        `;
+
+        // [추가] 시간 입력용 (text 타입, time-input 클래스, formatTime 적용)
+        const inpTime = (pid, v) => `
+            <input type="text" class="record-input time-input" 
+                value="${formatTime(v)}" 
+                onchange="updateTimeDetail('${mid}', ${rid}, ${pid}, this.value)"
+                placeholder="0:00.0">
+        `;
 
         const b1 = w && w == t1 ? "active" : "";
         const b2 = w && w == t2 ? "active" : "";
@@ -355,7 +387,7 @@ function renderInputs() {
                             <thead>
                                 <tr>
                                     <th width="30%">TEAM</th>
-                                    <th>WAYPOINT</th>
+                                    <th>WP <span style="font-size:0.7em; font-weight:normal;">(TARGET)</span></th>
                                     <th>TIME</th>
                                     <th>WARN</th>
                                     <th>RES</th>
@@ -363,45 +395,33 @@ function renderInputs() {
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td class="team-name-cell" style="color:${
-                                      b1 ? "var(--accent-orange)" : "inherit"
-                                    }">${getTeamName(t1)}</td>
+                                    <td class="team-name-cell" style="color:${b1 ? "var(--accent-orange)" : "inherit"}">
+                                        ${getTeamName(t1)}
+                                    </td>
                                     <td>
                                         <div style="display:flex; align-items:center; justify-content:center;">
-                                            ${inp(t1, "wp", d1.wp)}
+                                            ${inpNum(t1, "wp", d1.wp)}
                                             <span class="target-wp-label ${
                                               isPenalty1 ? "penalty" : ""
                                             }">/${target1}</span>
                                         </div>
                                     </td>
-                                    <td>${inp(t1, "time", d1.time)}</td>
-                                    <td>${renderWarnDots(
-                                      mid,
-                                      rid,
-                                      t1,
-                                      d1.warn
-                                    )}</td>
+                                    <td>${inpTime(t1, d1.time)}</td> <td>${renderWarnDots(mid, rid, t1, d1.warn)}</td>
                                     <td><span class="win-badge ${b1}">WIN</span></td>
                                 </tr>
                                 <tr>
-                                    <td class="team-name-cell" style="color:${
-                                      b2 ? "var(--accent-orange)" : "inherit"
-                                    }">${getTeamName(t2)}</td>
+                                    <td class="team-name-cell" style="color:${b2 ? "var(--accent-orange)" : "inherit"}">
+                                        ${getTeamName(t2)}
+                                    </td>
                                     <td>
                                         <div style="display:flex; align-items:center; justify-content:center;">
-                                            ${inp(t2, "wp", d2.wp)}
+                                            ${inpNum(t2, "wp", d2.wp)}
                                             <span class="target-wp-label ${
                                               isPenalty2 ? "penalty" : ""
                                             }">/${target2}</span>
                                         </div>
                                     </td>
-                                    <td>${inp(t2, "time", d2.time)}</td>
-                                    <td>${renderWarnDots(
-                                      mid,
-                                      rid,
-                                      t2,
-                                      d2.warn
-                                    )}</td>
+                                    <td>${inpTime(t2, d2.time)}</td> <td>${renderWarnDots(mid, rid, t2, d2.warn)}</td>
                                     <td><span class="win-badge ${b2}">WIN</span></td>
                                 </tr>
                             </tbody>
@@ -410,7 +430,6 @@ function renderInputs() {
                 `;
         div.insertAdjacentHTML("beforeend", rowHtml);
       });
-
       container.appendChild(div);
     });
   });
@@ -425,8 +444,7 @@ function renderBracket() {
 
     if (mid === "winner_slot") {
       const finalM = appData.tournament.matches.f1;
-      const champName =
-        finalM && finalM.winner ? getTeamName(finalM.winner) : "?";
+      const champName = finalM && finalM.winner ? getTeamName(finalM.winner) : "?";
       const cell = document.createElement("div");
       cell.className = "grid-cell";
       cell.style.gridArea = meta.grid;
@@ -452,27 +470,13 @@ function renderBracket() {
     cell.style.gridArea = meta.grid;
 
     cell.innerHTML = `
-            <div class="match-card ${
-              m.winner ? "finished" : ""
-            }" id="card-${mid}">
+            <div class="match-card ${m.winner ? "finished" : ""}" id="card-${mid}">
                 <div class="match-title">${meta.name}</div>
-                <div class="team-row ${
-                  m.winner == m.t1 && m.winner
-                    ? "winner"
-                    : m.winner && m.t1
-                    ? "loser"
-                    : ""
-                }">
+                <div class="team-row ${m.winner == m.t1 && m.winner ? "winner" : m.winner && m.t1 ? "loser" : ""}">
                     <span>${getTeamName(m.t1)}</span>
                     <span style="font-weight:bold">${s1}</span>
                 </div>
-                <div class="team-row ${
-                  m.winner == m.t2 && m.winner
-                    ? "winner"
-                    : m.winner && m.t2
-                    ? "loser"
-                    : ""
-                }">
+                <div class="team-row ${m.winner == m.t2 && m.winner ? "winner" : m.winner && m.t2 ? "loser" : ""}">
                     <span>${getTeamName(m.t2)}</span>
                     <span style="font-weight:bold">${s2}</span>
                 </div>
@@ -516,6 +520,7 @@ function drawConnectors() {
     return { x: relX + w / 2, y: relY + h / 2 };
   };
 
+  // [수정] 꺾은선 그리기 (S자 곡선 -> 각진 선으로 롤백)
   const draw = (p1, p2, active) => {
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     const midX = (p1.x + p2.x) / 2;
@@ -525,26 +530,17 @@ function drawConnectors() {
     svg.appendChild(path);
   };
 
-  const drawCurve = (p1, p2, active) => {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    const midX = (p1.x + p2.x) / 2;
-    const d = `M ${p1.x} ${p1.y} C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`;
-    path.setAttribute("d", d);
-    path.setAttribute("class", `path-line ${active ? "active" : ""}`);
-    svg.appendChild(path);
-  };
-
   const m = appData.tournament.matches;
 
-  // QF -> Semi (Straight)
+  // QF -> Semi
   draw(getP("q1", "right"), getP("s1", "left"), !!m.q1?.winner);
   draw(getP("q2", "right"), getP("s1", "left"), !!m.q2?.winner);
   draw(getP("q3", "left"), getP("s2", "right"), !!m.q3?.winner);
   draw(getP("q4", "left"), getP("s2", "right"), !!m.q4?.winner);
 
-  // Semi -> Final (Curved)
-  drawCurve(getP("s1", "right"), getP("f1", "left"), !!m.s1?.winner);
-  drawCurve(getP("s2", "left"), getP("f1", "right"), !!m.s2?.winner);
+  // Semi -> Final (각진 선으로 롤백)
+  draw(getP("s1", "right"), getP("f1", "left"), !!m.s1?.winner);
+  draw(getP("s2", "left"), getP("f1", "right"), !!m.s2?.winner);
 
   // Prelim -> QF4
   draw(getP("p1", "top"), getP("q4", "bottom"), !!m.p1?.winner);
